@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch Video – Abhyuday 2026</title>
+
+<style>
+:root{
+  --bg:#0f1724;
+  --card:#071024;
+  --accent:#06b6d4;
+  --text:#e6eef8;
+}
+html,body{
+  margin:0;
+  height:100%;
+  font-family:system-ui,Segoe UI,Roboto,Arial;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.card{
+  width:min(960px,96%);
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+  padding:22px;
+  border-radius:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.6);
+}
+
+/* ===== HEADER ===== */
+.header{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:8px;
+  margin-bottom:16px;
+}
+.logo{
+  max-width:90px;
+  height:auto;
+}
+.school{
+  font-size:1.35rem;
+  font-weight:700;
+  letter-spacing:.4px;
+}
+.event{
+  font-size:1.1rem;
+  font-weight:600;
+  letter-spacing:1px;
+  color:var(--accent);
+  text-transform:uppercase;
+}
+
+/* ===== HEADINGS ===== */
+.main-heading{
+  text-align:center;
+  margin:12px 0 6px;
+  font-size:1.2rem;
+  font-weight:600;
+}
+.sub-heading{
+  text-align:center;
+  margin:0 0 14px;
+  color:#9fbfdc;
+  font-size:.95rem;
+}
+
+/* ===== PLAYER ===== */
+.player-wrap{
+  background:#000;
+  border-radius:10px;
+  overflow:hidden;
+}
+#player{
+  width:100%;
+  height:520px;
+}
+
+/* ===== CONTROLS ===== */
+.controls{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:12px;
+}
+.btn{
+  padding:8px 14px;
+  border-radius:8px;
+  border:none;
+  font-weight:600;
+  cursor:pointer;
+  background:var(--accent);
+  color:#042330;
+}
+.btn.secondary{
+  background:transparent;
+  border:1px solid rgba(255,255,255,.15);
+  color:var(--text);
+}
+.progress{
+  flex:1;
+  height:10px;
+  background:#0b1a2b;
+  border-radius:6px;
+  overflow:hidden;
+}
+.progress i{
+  display:block;
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#60a5fa,#06b6d4);
+}
+.time{
+  min-width:100px;
+  text-align:right;
+  color:#9fbfdc;
+  font-weight:600;
+}
+
+/* ===== FOOT NOTE ===== */
+.hint{
+  margin-top:10px;
+  text-align:center;
+  font-size:.9rem;
+  color:#a9c3d9;
+}
+
+@media(max-width:720px){
+  #player{height:260px}
+  .logo{max-width:70px}
+}
+</style>
+</head>
+
+<body>
+
+<main class="card">
+
+  <!-- HEADER -->
+  <header class="header">
+    <img src="pbs_logo.jpg" alt="PBS Logo" class="logo">
+    <div class="school">Parivarthana Business School, Mysore</div>
+    <div class="event">Abhyuday 2026</div>
+  </header>
+
+  <h3 class="main-heading">Please watch the full video</h3>
+  <p class="sub-heading">
+    Google Form will open automatically after video completion
+  </p>
+
+  <!-- VIDEO -->
+  <div class="player-wrap">
+    <div id="player"></div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <button id="playBtn" class="btn" disabled>Loading…</button>
+    <button id="pauseBtn" class="btn secondary" style="display:none;">Pause</button>
+    <div class="progress"><i id="bar"></i></div>
+    <div id="time" class="time">0:00 / 0:00</div>
+  </div>
+
+  <div class="hint">
+    ⛔ Forward seeking is disabled. Please watch the complete video.
+  </div>
+
+</main>
+
+<script>
+const VIDEO_ID = "dY2sORh1SwM";
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfL5MQHS-cdhk0r3rKpM2xXZARfmZNpCt6KDpD4D5gZdu_Ecg/viewform";
+
+let player, duration = 0, lastTime = 0, timer;
+const KEY = "yt_watch_" + VIDEO_ID;
+
+const playBtn = document.getElementById("playBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const bar = document.getElementById("bar");
+const timeLbl = document.getElementById("time");
+
+function formatTime(t){
+  const m = Math.floor(t / 60);
+  const s = Math.floor(t % 60).toString().padStart(2,"0");
+  return `${m}:${s}`;
+}
+
+function update(){
+  const cur = player.getCurrentTime();
+  if(cur > lastTime + 0.4){
+    player.seekTo(lastTime, true);
+    return;
+  }
+  lastTime = Math.max(lastTime, cur);
+  sessionStorage.setItem(KEY, lastTime);
+
+  bar.style.width = (cur / duration * 100) + "%";
+  timeLbl.textContent =
+    `${formatTime(cur)} / ${formatTime(duration)}`;
+}
+
+function onReady(){
+  duration = player.getDuration();
+  playBtn.disabled = false;
+  playBtn.textContent = "Play";
+
+  const saved = sessionStorage.getItem(KEY);
+  if(saved) player.seekTo(saved, true);
+}
+
+function onStateChange(e){
+  if(e.data === YT.PlayerState.PLAYING){
+    playBtn.style.display = "none";
